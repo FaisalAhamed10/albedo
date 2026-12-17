@@ -62,11 +62,11 @@ export default function ProductPage() {
           <Variants slug={p.slug} v={v} setV={setV} />
           <div ref={buy} className="mt-7 flex flex-wrap items-center gap-3">
             <Qty value={qty} onChange={(n) => setQty(Math.max(1, n))} name={p.name} />
-            <button className="btn flex-1 whitespace-nowrap" onClick={() => add(p.slug, v, qty)}>Add to cart, {money(price * qty)}</button>
+            <button className="btn flex-1 whitespace-nowrap max-sm:order-last max-sm:basis-full" onClick={() => add(p.slug, v, qty)}>Add to cart, {money(price * qty)}</button>
             <WishButton slug={p.slug} name={p.name} /><CompareButton slug={p.slug} name={p.name} />
           </div>
           <h2 className="display d3 mt-14">What is doing the work</h2>
-          <ul className="mt-4 divide-y divide-line">{p.key.map((k) => <li key={k.name} className="grid grid-cols-[10rem_1fr] gap-4 py-4"><span className="modern">{k.name}</span><span className="text-mute">{k.note}</span></li>)}</ul>
+          <ul className="mt-4 divide-y divide-line">{p.key.map((k) => <li key={k.name} className="grid grid-cols-[7.5rem_1fr] sm:grid-cols-[10rem_1fr] gap-4 py-4"><span className="modern">{k.name}</span><span className="text-mute">{k.note}</span></li>)}</ul>
           <div className="mt-8 border-t border-line">{rows.map(([h, b]) => <details key={h} className="group border-b border-line"><summary className="modern flex list-none items-center justify-between py-5">{h}<Plus size={18} strokeWidth={1.4} aria-hidden className="transition-transform duration-500 group-open:rotate-45" /></summary><div className="pb-6">{b}</div></details>)}</div>
         </div>
       </div>
@@ -80,7 +80,7 @@ export default function ProductPage() {
         <div className="flex flex-wrap items-center gap-5"><h2 className="display d2">Reviews</h2><SampleTag>Sample content</SampleTag></div>
         {rv.length ? rv.map((r) => <blockquote key={r.name} className="mt-8 max-w-3xl"><Stars n={r.stars} /><p className="display d3 mt-4">“{r.text}”</p><footer className="mt-4 text-mute">{r.name}, verified purchase (demo label)</footer></blockquote>) : <p className="lead mt-6 max-w-lg">No written reviews in this demo yet. The rating above is sample data.</p>}
         <h2 className="display d2 mt-28">Wear it with</h2>
-        <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">{p.pairs.map((s) => <ProductCard key={s} p={bySlug(s)!} />)}</div>
+        <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-3">{p.pairs.map((s) => <ProductCard key={s} p={bySlug(s)!} />)}</div>
         {others.length > 0 && <><h2 className="modern mt-24 text-[1.1rem]">Recently viewed</h2><ul className="mt-5 flex flex-wrap gap-5">{others.map((s) => <li key={s} className="w-32"><Link to={`/product/${s}`}><Img src={`still-${s}`} alt="" sizes="128px" /><span className="mt-2 block text-[.95rem]">{products.find((x) => x.slug === s)!.short}</span></Link></li>)}</ul></>}
       </section>
       <div className={`w-light fixed inset-x-0 bottom-0 z-40 border-t border-line transition-transform duration-700 ease-lux ${past ? '' : 'translate-y-full'}`} inert={!past}>

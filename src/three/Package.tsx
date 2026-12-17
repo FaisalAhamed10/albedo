@@ -94,7 +94,7 @@ function Dropper({ amber, hq, lift, label }: { amber: boolean; hq: boolean; lift
       <Lathe pts={liquid}>
         {amber
           ? hq ? <meshPhysicalMaterial color="#F7BE62" transmission={1} thickness={1.2} ior={1.36} roughness={0.02} attenuationColor="#E08A1C" attenuationDistance={1.1} />
-            : <meshStandardMaterial color="#D98A35" transparent opacity={0.86} roughness={0.1} />
+            : <meshStandardMaterial color="#CC7A22" transparent opacity={0.93} roughness={0.1} />
           : <meshPhysicalMaterial color="#D9D5CE" roughness={0.5} envMapIntensity={0.8} />}
       </Lathe>
       <group ref={lift}>

@@ -4,11 +4,13 @@ import { Seo } from '../components/ui'
 
 const load = () => import('../home/Body')
 const Body = lazy(load)
+// fetched alongside the app, so the sections are ready before the intro ends
+if (location.pathname.replace(/\/?$/, '/') === import.meta.env.BASE_URL) load()
 
 export default function Home({ go }: { go: boolean }) {
   const [more, setMore] = useState(false)
   useEffect(() => {
-    const t = setTimeout(() => setMore(true), 350), f = () => setMore(true)
+    const t = setTimeout(() => setMore(true), 120), f = () => setMore(true)
     addEventListener('scroll', f, { once: true, passive: true })
     return () => { clearTimeout(t); removeEventListener('scroll', f) }
   }, [])

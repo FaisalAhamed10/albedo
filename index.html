@@ -21,10 +21,10 @@
     })
   })()
 </script>
-<style>html{background:#111}html[data-world=light]{background:#f4f0e9}</style>
+<style>@keyframes b{50%{opacity:1;transform:scale(1.15)}}.boot{position:fixed;inset:0;display:grid;place-items:center}.boot i{width:38vmin;height:15vmin;border-radius:50%;background:radial-gradient(closest-side,#d9923e88,#0000);opacity:.35;animation:b 1.3s ease-in-out infinite}html{background:#111}html[data-world=light]{background:#f4f0e9}</style>
 </head>
 <body>
-<div id="root"></div>
+<div id="root"><div class="boot" aria-hidden="true"><i></i></div></div>
 <noscript>ALBEDO needs JavaScript to show the store.</noscript>
 <script type="module" src="/src/main.tsx"></script>
 </body>

@@ -46,7 +46,7 @@ export function Article() {
         {a.body.map((b, i) => <div key={i}>{b.h && <h2 className="display d3 mb-4 mt-14">{b.h}</h2>}<p className={i ? '' : 'text-[1.9rem] leading-[1.32]'}>{b.p}</p></div>)}
         <p className="mt-14 border-t border-line pt-6 font-sans text-[.95rem] font-normal text-mute">General information, not medical advice.</p>
       </div>
-      <section className="gutter pb-28"><h2 className="display d2">Mentioned in this piece</h2><div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">{a.products.map((s) => <ProductCard key={s} p={bySlug(s)!} />)}</div></section>
+      <section className="gutter pb-28"><h2 className="display d2">Mentioned in this piece</h2><div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-3">{a.products.map((s) => <ProductCard key={s} p={bySlug(s)!} />)}</div></section>
       <Link to={`/journal/${next.slug}`} data-cursor="Read" className="gutter block bg-panel py-20"><span className="text-mute">Next</span><span className="display d1 mt-3 block max-w-[12em]">{next.title}</span></Link>
     </article>
   )

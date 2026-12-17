@@ -17,7 +17,8 @@ export const MOTION = '(prefers-reduced-motion: no-preference)'
 
 let lenis: Lenis | null = null
 export function startScroll() {
-  if (reduced() || lenis) return () => {}
+  // phones and tablets keep their own native scrolling
+  if (reduced() || lenis || !finePointer()) return () => {}
   const l = (lenis = new Lenis({ lerp: 0.11 }))
   l.on('scroll', ScrollTrigger.update)
   const raf = (t: number) => l.raf(t * 1000)
@@ -30,7 +31,7 @@ export const lockScroll = (on: boolean) => {
 }
 export function scrollTo(target: string | number, immediate = false) {
   if (lenis) lenis.scrollTo(target, { immediate, force: true })
-  else if (typeof target === 'number') scroll(0, target)
+  else if (typeof target === 'number') scroll({ top: target, behavior: 'instant' })
   else document.querySelector(target)?.scrollIntoView()
 }
 /** Cheap support check, safe during render. Add ?no3d to any URL to see the fallbacks. */

@@ -1,11 +1,11 @@
 /* Light-world sections: philosophy, 3D object, ingredient laboratory, collection, concerns. */
 import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { gsap, ScrollTrigger, useGSAP, DESKTOP, MOTION, hasWebGL, probeWebGL, reduced, scrollTo } from '../lib/motion'
+import { gsap, ScrollTrigger, useGSAP, DESKTOP, MOTION, hasWebGL, isWide, probeWebGL, reduced, scrollTo } from '../lib/motion'
 import { add } from '../lib/store'
 import { bySlug, categories, money, products, type Category } from '../data/products'
 import { concerns, ingredients, photos } from '../data/content'
-import { Img, Magnetic, Mask, ProductCard, Split } from '../components/ui'
+import { BASE, Img, Magnetic, Mask, ProductCard, Split } from '../components/ui'
 import Diagram from '../components/Diagram'
 
 const Viewer = lazy(() => import('../three/Viewer'))
@@ -41,17 +41,17 @@ export function Philosophy() {
     })
   }, { scope: root })
   return (
-    <section ref={root} data-to="light" className="relative z-10 motion-safe:-mt-[58svh] lg:motion-safe:h-[330vh]">
+    <section ref={root} data-to="light" className="w-light relative z-10 motion-safe:-mt-[100svh] lg:motion-safe:h-[260vh]">
       <div className="lg:motion-safe:sticky lg:motion-safe:top-0 lg:grid lg:min-h-screen lg:grid-cols-2">
-        <div className="gutter flex flex-col justify-between py-24 lg:py-[16vh]">
+        <div className="gutter flex flex-col justify-between pb-12 pt-16 lg:py-[13vh]">
           <Split className="display d2">BEYOND SKINCARE. A&nbsp;SCIENCE-LED APPROACH.</Split>
           <div className="mt-14 grid max-w-md gap-10 lg:motion-safe:gap-0">
             {beliefs.map(([h, p]) => <div key={h} data-tx className="lg:motion-safe:[grid-area:1/1]"><h3 className="display d3">{h}</h3><p className="lead mt-4 text-mute">{p}</p></div>)}
           </div>
         </div>
-        <div className="relative grid gap-3 max-lg:px-5 lg:min-h-screen">
+        <div className="snap-row relative gap-3 max-lg:scroll-px-5 max-lg:px-5 lg:grid lg:min-h-screen lg:overflow-visible">
           {[[photos.dropper, 'Close view of serum being applied to freckled skin'], [photos.face, 'Portrait of a person with freckled, natural skin'], ['detail-barrier-repair-moisturizer', 'Barrier Repair Moisturizer jar with a champagne lid']].map(([s, a]) => (
-            <div key={s} data-im className="frame max-lg:aspect-[4/5] lg:motion-safe:absolute lg:motion-safe:inset-0"><Img src={s} alt={a} sizes="(min-width:1000px) 50vw, 100vw" ratio="4/5" /></div>
+            <div key={s} data-im className="frame max-lg:aspect-[4/5] max-lg:w-[78vw] lg:motion-safe:absolute lg:motion-safe:inset-0"><Img src={s} alt={a} soon sizes="(min-width:1000px) 50vw, 78vw" ratio="4/5" /></div>
           ))}
         </div>
       </div>
@@ -66,30 +66,30 @@ const points = [
   { pos: [0.5, 0.45, 0.65], name: 'Hyaluronic acid', title: 'Water, held in place', text: 'A humectant found naturally in skin. It gives the serum its slight cushion and helps skin look plumper.' },
 ] as const
 export function ObjectStudy() {
-  const root = useRef<HTMLElement>(null), prog = useRef(0), near = useNear(root)
-  const [act, setAct] = useState(0), [ready, setReady] = useState(false), [can, setCan] = useState(hasWebGL)
+  const root = useRef<HTMLElement>(null), prog = useRef(0), near = useNear(root, '45%')
+  const [act, setAct] = useState(0), [ready, setReady] = useState(false), [can, setCan] = useState(hasWebGL), [wide] = useState(isWide)
   const [probedOk, setOk] = useState(false)
   useEffect(() => { if (near) (probeWebGL() ? setOk : (x: boolean) => setCan(!x))(true) }, [near])
   const refs = useRef(points.map((p) => ({ pos: [...p.pos] as [number, number, number], el: { current: null as HTMLElement | null } }))).current
   useGSAP(() => {
-    if (reduced()) return
+    if (reduced() || !wide) return
     ScrollTrigger.create({ trigger: root.current, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { prog.current = s.progress; setAct(Math.min(3, Math.floor(s.progress * 4))) } })
   }, { scope: root })
   const pick = (i: number) => {
-    if (reduced()) return setAct(i)
+    if (reduced() || !wide) return setAct(i)
     const el = root.current!, top = el.getBoundingClientRect().top + scrollY
     scrollTo(top + (el.offsetHeight - innerHeight) * ((i + 0.5) / 4))
   }
   const p = bySlug('vitamin-c-brightening-serum')!
   return (
-    <section ref={root} data-to="light" className="relative motion-safe:h-[420svh]" aria-labelledby="obj-h">
-      <div className="sticky top-0 flex h-svh min-h-[38rem] flex-col overflow-hidden">
+    <section ref={root} data-to="light" className="relative lg:motion-safe:h-[300svh]" aria-labelledby="obj-h">
+      <div className="sticky top-0 flex h-svh min-h-[42rem] flex-col overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden><span className="select-none whitespace-nowrap font-serif text-[31vw] leading-none tracking-[-.04em] text-beige max-lg:-translate-y-[16svh]">Vitamin C</span></div>
         {can && probedOk ? (
-          <Suspense fallback={null}><Viewer slug={p.slug} progress={prog} anchors={refs} shift onReady={() => setReady(true)} className={`absolute inset-0 transition-opacity duration-1000 ${ready ? '' : 'opacity-0'}`} /></Suspense>
+          <Suspense fallback={null}><Viewer slug={p.slug} progress={prog} spin={!wide} anchors={refs} shift onReady={() => setReady(true)} className={`absolute inset-0 transition-opacity duration-1000 ${ready ? '' : 'opacity-0'}`} /></Suspense>
         ) : null}
         {!can && <div className="absolute inset-x-0 top-[12%] mx-auto aspect-[4/5] h-[42%] max-lg:top-[24%]! lg:top-[18%]! lg:h-[62%]"><Img src={`still-${p.slug}`} alt={p.name} className="h-full w-full object-cover" sizes="50vw" /></div>}
-        {can && !ready && <div className="absolute inset-0 grid place-items-center" role="status" aria-label="Loading the 3D product"><div className="phase" /></div>}
+        {can && <picture aria-hidden className={`pointer-events-none absolute inset-0 flex justify-center transition-opacity duration-700 ${ready ? 'opacity-0' : ''}`}><source media="(max-width:760px)" srcSet={`${BASE}img/bottle-m.webp`} /><img src={`${BASE}img/bottle-d.webp`} alt="" className="h-full w-auto! max-w-none" /></picture>}
         {can && points.map((h, i) => (
           <div key={h.name} ref={(e) => { refs[i].el.current = e }} className={`absolute left-0 top-0 z-10 transition-opacity duration-700 ${ready ? '' : 'opacity-0'}`}>
             <button onClick={() => pick(i)} aria-label={h.name} aria-pressed={act === i} className="group absolute -left-[22px] -top-[22px] grid h-11 w-11 place-items-center rounded-full">
@@ -104,7 +104,7 @@ export function ObjectStudy() {
               <p className="data text-mute">{h.name}</p><h3 className="display d3 mt-2">{h.title}</h3><p className="mt-3 max-w-md lg:text-[1.06rem]">{h.text}</p>
             </div>
           ))}
-          {(!can || reduced()) && <div className="pointer-events-auto mt-5 flex flex-wrap gap-2" role="group" aria-label="Product details">{points.map((h, i) => <button key={h.name} aria-pressed={act === i} onClick={() => setAct(i)} className="modern rounded-full border border-line px-4 py-2 text-[.9rem] aria-pressed:bg-fg aria-pressed:text-bg">{h.name}</button>)}</div>}
+          {(!can || !wide || reduced()) && <div className="no-bar pointer-events-auto -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Product details">{points.map((h, i) => <button key={h.name} aria-pressed={act === i} onClick={() => setAct(i)} className="modern shrink-0 rounded-full border border-line px-3.5 py-2 text-[.85rem] aria-pressed:bg-fg aria-pressed:text-bg">{h.name}</button>)}</div>}
           <div className="pointer-events-auto mt-6 flex items-center gap-5"><Magnetic><button className="btn" onClick={() => add(p.slug)}>Add to cart, {money(p.variants[0].price)}</button></Magnetic><Link to={`/product/${p.slug}`} className="link">See the serum</Link></div>
         </div>
       </div>
@@ -121,8 +121,9 @@ export function Laboratory({ heading = true }: { heading?: boolean }) {
     e.preventDefault(); const n = (i + d + ingredients.length) % ingredients.length; pick(n)
     root.current!.querySelectorAll<HTMLElement>('[role=tab]')[n].focus()
   }
+  const first = useRef(true)
   useGSAP(() => {
-    if (reduced()) return
+    if (first.current || reduced()) { first.current = false; return }
     gsap.fromTo(`[data-ing="${i}"]`, { clipPath: 'circle(0% at 50% 60%)', scale: 1.15 }, { clipPath: 'circle(75% at 50% 50%)', scale: 1, duration: 1.4 })
     gsap.from('[data-info]>*', { y: 24, opacity: 0, stagger: 0.07, duration: 0.9, clearProps: 'all' })
   }, { scope: root, dependencies: [i] })
@@ -160,7 +161,7 @@ export function Collection() {
   const [cat, setCat] = useState<Category | 'All'>('All'), grid = useRef<HTMLDivElement>(null)
   const list = products.filter((p) => cat === 'All' || p.category === cat), all = cat === 'All'
   useGSAP(() => {
-    if (!reduced()) gsap.fromTo('[data-card]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, stagger: 0.07, duration: 1, clearProps: 'all', scrollTrigger: { trigger: grid.current, start: 'top 85%', once: true } })
+    if (!reduced() && isWide()) gsap.fromTo('[data-card]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, stagger: 0.07, duration: 1, clearProps: 'all', scrollTrigger: { trigger: grid.current, start: 'top 98%', once: true } })
     ScrollTrigger.refresh()
   }, { scope: grid, dependencies: [cat] })
   // an editorial rhythm rather than an even grid
@@ -173,8 +174,8 @@ export function Collection() {
           {(['All', ...categories] as const).map((c) => <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)} className="modern rounded-full px-5 py-2.5 transition-colors duration-300 aria-pressed:bg-fg aria-pressed:text-bg">{c}</button>)}
         </div>
       </div>
-      <div ref={grid} className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:mt-20 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-20">
-        {list.map((p, i) => <div key={p.slug} data-card className={all ? span[i] : 'lg:col-span-4'}><ProductCard p={p} ratio={all && span[i].includes('7') ? 'aspect-[4/5] lg:aspect-[1/1]' : 'aspect-[4/5]'} sizes="(min-width:1000px) 55vw, (min-width:640px) 50vw, 100vw" /></div>)}
+      <div ref={grid} className="mt-10 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-8 sm:gap-y-14 lg:mt-20 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-20">
+        {list.map((p, i) => <div key={p.slug} data-card className={all ? span[i] : 'lg:col-span-4'}><ProductCard p={p} ratio={all && span[i].includes('7') ? 'aspect-[4/5] lg:aspect-[1/1]' : 'aspect-[4/5]'} sizes="(min-width:1000px) 55vw, 50vw" /></div>)}
       </div>
       <div className="mt-20 text-center"><Magnetic><Link to="/shop" className="btn btn-ghost">Shop and compare all six</Link></Magnetic></div>
     </section>

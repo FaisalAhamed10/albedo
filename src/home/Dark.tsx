@@ -2,11 +2,11 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
-import { gsap, ScrollTrigger, useGSAP, DESKTOP, MOTION, hasWebGL, probeWebGL, reduced } from '../lib/motion'
+import { gsap, ScrollTrigger, useGSAP, DESKTOP, MOTION, hasWebGL, isWide, probeWebGL, reduced } from '../lib/motion'
 import { set, toast, useStore } from '../lib/store'
 import { bySlug, products } from '../data/products'
 import { articles, reviews, stories } from '../data/content'
-import { Img, Magnetic, Mask, SampleTag, Split, Stars } from '../components/ui'
+import { BASE, Img, Magnetic, Mask, SampleTag, Split, Stars } from '../components/ui'
 import { useNear } from './Light'
 
 const Molecule = lazy(() => import('../three/Molecule'))
@@ -17,7 +17,7 @@ const steps = [
   ['Settle', 'Water, oil and active ingredients are brought together slowly, then watched for months in warm, cold and bright rooms.'],
 ]
 export function Formulation() {
-  const root = useRef<HTMLElement>(null), prog = useRef(0), near = useNear(root), [s, setS] = useState(0), gl = near && probeWebGL()
+  const root = useRef<HTMLElement>(null), prog = useRef(0), near = useNear(root, '45%'), [s, setS] = useState(0), gl = near && probeWebGL()
   useGSAP(() => {
     if (reduced()) { prog.current = 0.8; return }
     ScrollTrigger.create({ trigger: root.current, start: 'top 60%', end: 'bottom bottom', onUpdate: (x) => { prog.current = x.progress } })
@@ -25,13 +25,13 @@ export function Formulation() {
     gsap.matchMedia().add(MOTION, () => { gsap.fromTo('[data-iris]', { clipPath: 'circle(12% at 50% 60%)' }, { clipPath: 'circle(80% at 50% 50%)', ease: 'none', scrollTrigger: { trigger: root.current, start: 'top 75%', end: 'top top', scrub: true } }) })
   }, { scope: root })
   return (
-    <section ref={root} data-to="dark" className="relative text-ivory motion-safe:h-[340svh]" aria-labelledby="form-h">
-      <div className="sticky top-0 h-svh min-h-[38rem] overflow-hidden motion-reduce:relative motion-reduce:h-auto">
-        <div data-iris className="absolute inset-0 bg-ink">{gl ? <Suspense fallback={null}><Molecule progress={prog} /></Suspense> : (near || !hasWebGL()) && <div className="absolute inset-0 opacity-50"><Img src="dark-niacinamide-repair-serum" alt="" className="h-full w-full object-cover" /></div>}</div>
-        <div className="gutter pointer-events-none relative flex h-full flex-col justify-between gap-12 pb-10 pt-24 lg:pb-16 lg:pt-28">
+    <section ref={root} data-to="dark" className="relative text-ivory lg:motion-safe:h-[260svh]" aria-labelledby="form-h">
+      <div className="relative overflow-hidden lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:h-svh lg:motion-safe:min-h-[38rem]">
+        <div data-iris className="absolute inset-0 bg-ink"><picture aria-hidden><source media="(max-width:760px)" srcSet={`${BASE}img/molecule-m.webp`} /><img src={`${BASE}img/molecule-d.webp`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /></picture>{gl ? <Suspense fallback={null}><Molecule progress={prog} /></Suspense> : (near || !hasWebGL()) && <div className="absolute inset-0 opacity-50"><Img src="dark-niacinamide-repair-serum" alt="" className="h-full w-full object-cover" /></div>}</div>
+        <div className="gutter pointer-events-none relative isolate flex h-full flex-col justify-between gap-12 pb-14 pt-20 max-lg:gap-[48svh] lg:pb-16 lg:pt-28">
           <div id="form-h"><Split className="display d2 max-w-[10.5em]">FORMULATED WITH PURPOSE. DESIGNED FOR YOUR SKIN.</Split></div>
           <div className="flex flex-wrap items-end justify-between gap-8">
-            <ol className="grid w-full max-w-md">{steps.map(([h, p], i) => <li key={h} aria-hidden={s !== i && !reduced()} className={`[grid-area:1/1] transition-all duration-700 ease-lux motion-reduce:[grid-area:auto] motion-reduce:mb-5 ${s === i ? '' : 'motion-safe:invisible motion-safe:translate-y-6 motion-safe:opacity-0'}`}><h3 className="display d3">{h}</h3><p className="lead mt-3">{p}</p></li>)}</ol>
+            <ol className="relative grid w-full max-w-md before:absolute before:-inset-x-5 before:-bottom-14 before:-top-16 before:-z-10 before:bg-linear-to-t before:from-ink before:from-60% before:to-transparent lg:before:hidden">{steps.map(([h, p], i) => <li key={h} aria-hidden={isWide() && s !== i && !reduced()} className={`mb-6 lg:motion-safe:mb-0 lg:motion-safe:[grid-area:1/1] transition-all duration-700 ease-lux ${s === i ? '' : 'lg:motion-safe:invisible lg:motion-safe:translate-y-6 lg:motion-safe:opacity-0'}`}><h3 className="display d3">{h}</h3><p className="lead mt-3">{p}</p></li>)}</ol>
             <p className="data max-lg:hidden">Niacinamide, C₆H₆N₂O<br />Carbon black, nitrogen gold, oxygen silver</p>
           </div>
         </div>
@@ -56,10 +56,10 @@ export function Campaign() {
   return (
     <section ref={root} data-to="dark" className="overflow-hidden text-ivory" aria-labelledby="camp-h">
       <h2 id="camp-h" className="sr">The campaign: six portraits</h2>
-      <div ref={track} className="flex max-lg:flex-col motion-reduce:flex-col lg:motion-safe:w-max">
+      <div ref={track} className="snap-row max-lg:gap-3 max-lg:px-5 max-lg:py-5 max-lg:scroll-px-5 lg:overflow-visible lg:motion-safe:w-max lg:motion-reduce:flex-col" tabIndex={-1}>
         {products.map((p, i) => (
-          <article key={p.slug} data-panel className="relative h-[88svh] w-full overflow-hidden lg:h-screen lg:motion-safe:w-[84vw]">
-            <div className="absolute inset-y-0 -inset-x-[11%] max-lg:inset-0"><Img src={`dark-${p.slug}`} alt={`${p.name}, studio portrait on black`} className="h-full w-full object-cover" sizes="(min-width:1000px) 100vw, 160vw" /></div>
+          <article key={p.slug} data-panel className="relative h-[68svh] w-[82vw] overflow-hidden lg:h-screen lg:w-full lg:motion-safe:w-[84vw]">
+            <div className="absolute inset-y-0 -inset-x-[11%] max-lg:inset-0"><Img src={`dark-${p.slug}`} alt={`${p.name}, studio portrait on black`} className="h-full w-full object-cover" sizes="(min-width:1000px) 100vw, 100vw" /></div>
             <div className="absolute inset-0 mix-blend-soft-light" style={{ background: p.tone, opacity: 0.35 }} />
             <p data-word aria-hidden className={`pointer-events-none absolute inset-x-0 select-none text-center font-serif text-[27vw] leading-none tracking-[-.04em] mix-blend-soft-light lg:text-[23vw] ${i % 2 ? 'top-[4%]' : 'bottom-[6%] max-lg:bottom-auto max-lg:top-[6%]'}`}>{words[i]}</p>
             <div className={`gutter absolute inset-x-0 bottom-0 flex bg-linear-to-t from-ink/80 to-transparent pb-10 pt-24 lg:pb-14 ${i % 2 ? 'lg:justify-end' : ''}`}>

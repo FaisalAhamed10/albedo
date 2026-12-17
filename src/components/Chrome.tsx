@@ -18,7 +18,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     if (gone) { onDone(); return }
     lockScroll(true)
     const q = gsap.utils.selector(ref), el = ref.current!, hole = { r: 0 }
-    const tl = gsap.timeline({ onComplete: () => setGone(true) })
+    const tl = gsap.timeline({ onComplete: () => setGone(true) }).timeScale(1.35)
     tl.fromTo(q('[data-drop]'), { y: '-58vh', scaleY: 1.5, scaleX: 0.8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: 'power3.in' })
       .to(q('[data-drop]'), { scaleY: 0.08, scaleX: 2.6, opacity: 0, duration: 0.16, ease: 'power2.out', transformOrigin: '50% 100%' })
       .fromTo(q('[data-ring]'), { scale: 0, opacity: 0.95 }, { scale: 1, opacity: 0, duration: 1.9, stagger: 0.17, ease: 'power1.out' }, '<')
@@ -32,7 +32,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       .to(q('[data-glow],[data-ring]'), { opacity: 0, duration: 0.3 }, 2.25)
       .to(q('[data-mark]'), { scale: 1.12, opacity: 0, duration: 0.5, ease: 'power2.in' }, 2.3)
       .to(hole, { r: 75, duration: 1.15, ease: 'power3.inOut', onUpdate: () => { const w = innerWidth, h = innerHeight, r = (hole.r * Math.max(w, h)) / 100, y = h * 0.52; el.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0ZM${w / 2 - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z")` } }, 2.4)
-    const skip = () => { if (tl.time() < 2.3) tl.timeScale(5) }
+    const skip = () => { if (tl.time() < 2.3) tl.timeScale(6) }
     addEventListener('keydown', skip); addEventListener('pointerdown', skip)
     return () => { tl.kill(); lockScroll(false); removeEventListener('keydown', skip); removeEventListener('pointerdown', skip) }
   }, [])

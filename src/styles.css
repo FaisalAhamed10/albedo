@@ -76,4 +76,6 @@ html[data-world=dark],.w-dark{--bg:#111111;--fg:#F4F0E9;--mute:#B9B0A3;--line:rg
 }
 @keyframes spin{to{rotate:1turn}}@keyframes dash{to{stroke-dashoffset:0}}@keyframes drift{50%{translate:0 -7px}}@keyframes pulse{50%{opacity:.35}}
 .phase{width:3.25rem;height:3.25rem;border-radius:50%;background:conic-gradient(#C4A989,#262522 60%,#C4A989);animation:spin 1.4s linear infinite;mask:radial-gradient(circle,#0000 62%,#000 64%)}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.045)}}@keyframes glow{0%,100%{opacity:.15;transform:translateX(-12%)}50%{opacity:.75;transform:translateX(12%)}}
+@media(hover:none){.hero-push{animation:push 14s ease-out both;transform-origin:50% 75%}.hero-glow{display:block;background:radial-gradient(45% 60% at 50% 62%,rgb(255 205 130/.28),transparent);mix-blend-mode:screen;animation:glow 9s ease-in-out infinite}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

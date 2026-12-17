@@ -18,15 +18,15 @@ function Rig({ slug, progress, anchors, spin, shift, drag, onReady }: Props & { 
     if (spin && !reduced()) t.current += dt * 0.25
     d.p += d.v; d.v *= 0.93
     const k = 1 - Math.exp(-dt * 6)
-    const goal = -0.45 + p * Math.PI * 2 + t.current + d.p + d.tx * 0.35
+    const goal = -0.1 + p * Math.PI * 2 + t.current + d.p + d.tx * 0.35
     o.rotation.y += (goal - o.rotation.y) * k
     o.rotation.x += (d.ty * 0.07 - o.rotation.x) * k
     if (lift.current) lift.current.position.y += (Math.sin(THREE.MathUtils.clamp((p - 0.1) / 0.28, 0, 1) * Math.PI) * 1.15 - lift.current.position.y) * k
     // fit by height, and by width on narrow screens
     const cam = camera as THREE.PerspectiveCamera, narrow = size.width < 760
-    const fit = Math.max(h * (narrow && shift ? 2.5 : 1.5), (2.9 * (narrow ? 1.25 : 1)) / (size.width / size.height))
+    const fit = Math.max(h * (narrow && shift ? 3.1 : 1.5), (2.9 * (narrow ? 1.25 : 1)) / (size.width / size.height))
     const z = fit / 2 / Math.tan((cam.fov * Math.PI) / 360)
-    const cy = h * (narrow && shift ? 0.43 : 0.5); cam.position.set(0, cy + h * 0.16, z); cam.lookAt(0, cy, 0)
+    const cy = h * (narrow && shift ? 0.2 : 0.5); cam.position.set(0, cy + h * 0.16, z); cam.lookAt(0, cy, 0)
     if (anchors) {
       cam.updateMatrixWorld()
       for (const a of anchors) {

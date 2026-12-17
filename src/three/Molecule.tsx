@@ -74,13 +74,20 @@ function Liquid({ p, oct }: { p: RefObject<number>; oct: number }) {
       gl_FragColor=vec4(pow(max(k,0.),vec3(.72)),1.);}`} /></mesh>
 }
 
+function Ready({ go }: { go: () => void }) {
+  const n = useRef(0)
+  useFrame(() => { if (++n.current === 3) go() })
+  return null
+}
+
 export default function Molecule({ progress }: { progress: RefObject<number> }) {
+  const [drawn, setDrawn] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), [on, setOn] = useState(true), wide = isWide()
   useEffect(() => { const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting)); io.observe(wrap.current!); return () => io.disconnect() }, [])
   return (
-    <div ref={wrap} className="absolute inset-0" aria-hidden>
+    <div ref={wrap} className={`absolute inset-0 transition-opacity duration-700 ${drawn ? '' : 'opacity-0'}`} aria-hidden>
       <Canvas dpr={[1, wide ? 1.5 : 1.25]} frameloop={on ? 'always' : 'never'} camera={{ fov: 30, position: [0, 0, wide ? 15 : 23] }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-        <Liquid p={progress} oct={wide ? 4 : 3} /><Structure p={progress} /><Dust p={progress} n={wide ? 900 : 350} />
+        <Ready go={() => setDrawn(true)} /><Liquid p={progress} oct={wide ? 4 : 3} /><Structure p={progress} /><Dust p={progress} n={wide ? 900 : 350} />
         <Environment resolution={128} frames={1}>
           <color attach="background" args={['#0d0c0b']} />
           <Lightformer intensity={6} position={[-5, 4, 4]} scale={[2, 7, 1]} target={[0, 0, 0]} color="#FFE9CC" />

@@ -2,7 +2,7 @@
    so the visitor's pointer works the lighting desk. Scroll raises exposure until the frame burns to ivory. */
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { gsap, ScrollTrigger, SplitText, useGSAP, hasWebGL, reduced, finePointer, MOTION } from '../lib/motion'
+import { gsap, ScrollTrigger, SplitText, useGSAP, hasWebGL, reduced, finePointer, DESKTOP } from '../lib/motion'
 import { BASE, Magnetic } from '../components/ui'
 
 const FRAG = `#version 300 es
@@ -30,7 +30,8 @@ function useRelight(canvas: React.RefObject<HTMLCanvasElement | null>, state: Re
   useEffect(() => { live.current = go }, [go])
   useEffect(() => {
     const el = canvas.current
-    if (!el || reduced() || !hasWebGL()) return
+    // phones keep the photograph and a composited glow: no shader to compile, nothing to wait for
+    if (!el || reduced() || !finePointer() || !hasWebGL()) return
     const gl = el.getContext('webgl2', { antialias: false, failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' })
     if (!gl) return
     const par = gl.getExtension('KHR_parallel_shader_compile')
@@ -53,7 +54,7 @@ function useRelight(canvas: React.RefObject<HTMLCanvasElement | null>, state: Re
       gl.uniform1fv(loc.w, [1 + (l * 4 - r * 0.85) * I, 0.8 + (r * 4 - l * 0.7) * I, 0.8 + (Math.sin(t * 0.5) * 0.08 + ptr.sy * -0.25) * I, 1 + (ptr.sy * -0.45 - r * 0.25) * I, 0.8 + Math.sin(t * 0.33) * 0.1 * I])
       gl.uniform2f(loc.res, el.width, el.height); gl.uniform2f(loc.img, mob ? 1200 : 2400, 1080)
       gl.uniform2f(loc.off, ptr.sx * 0.004 * I, ptr.sy * -0.003 * I + p * 0.01)
-      gl.uniform2f(loc.ptr, ptr.sx, ptr.sy); gl.uniform1f(loc.t, t); gl.uniform1f(loc.st, share); gl.uniform1f(loc.zoom, 1 + 0.025 * ss(0, 14, t) + p * p * 0.9); gl.uniform1f(loc.burn, ss(0.28, 0.68, p)); gl.uniform1f(loc.dust, I)
+      gl.uniform2f(loc.ptr, ptr.sx, ptr.sy); gl.uniform1f(loc.t, t); gl.uniform1f(loc.st, share); gl.uniform1f(loc.zoom, 1 + 0.025 * ss(0, 14, t) + p * p * 0.22); gl.uniform1f(loc.burn, ss(0.1, 1, p) * 0.3); gl.uniform1f(loc.dust, I)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
     const frame = () => new Promise(requestAnimationFrame)
@@ -93,7 +94,7 @@ export default function Hero({ go }: { go: boolean }) {
   const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), st = useRef({ p: 0, intro: 0 })
   useRelight(canvas, st, go)
   useGSAP(() => {
-    gsap.matchMedia().add(MOTION, () => {
+    gsap.matchMedia().add(DESKTOP, () => {
       ScrollTrigger.create({ trigger: root.current, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { st.current.p = s.progress } })
       gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true }, defaults: { ease: 'none' } })
         .to('[data-l]', { xPercent: -35, opacity: 0, duration: 0.45 }, 0).to('[data-r]', { xPercent: 35, opacity: 0, duration: 0.45 }, 0)
@@ -110,13 +111,13 @@ export default function Hero({ go }: { go: boolean }) {
   const line = 'block pr-[.04em]'
   return (
     <section ref={root} className="relative text-ivory motion-safe:h-[200svh]" aria-label="Introduction">
-      <div data-to="dark" className="absolute top-0 h-full w-px motion-safe:h-[106svh]" />
-      <div data-to="light" className="absolute bottom-0 hidden w-px motion-safe:block motion-safe:h-[94svh]" />
+      <div data-to="dark" className="absolute top-0 h-svh w-px" />
       <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden bg-ink [--txt:calc(36.4vw_+_11.5rem)] max-[21rem]:[--txt:calc(36.4vw_+_15rem)]">
         <picture>
           <source media="(max-width:760px)" srcSet={`${BASE}img/hero-poster-m.webp`} />
-          <img src={`${BASE}img/hero-poster-d.webp`} alt="Amber glass bottle of ALBEDO Vitamin C Brightening Serum on a black plinth, lit from behind" width={2400} height={1080} fetchPriority="high" className="absolute inset-x-0 top-0 h-full w-full object-cover max-lg:h-[calc((100svh_-_var(--txt))/.86)]" />
+          <img src={`${BASE}img/hero-poster-d.webp`} alt="Amber glass bottle of ALBEDO Vitamin C Brightening Serum on a black plinth, lit from behind" width={2400} height={1080} fetchPriority="high" className="hero-push absolute inset-x-0 top-0 h-full w-full object-cover max-lg:h-[calc((100svh_-_var(--txt))/.86)]" />
         </picture>
+        <div aria-hidden className="hero-glow absolute inset-x-0 top-0 hidden h-[60%]" />
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full opacity-0" />
         <div className="absolute inset-x-0 bottom-0 h-[calc(var(--txt)_+_3rem)] bg-linear-to-t from-ink from-60% to-transparent lg:hidden" data-foot aria-hidden />
         <div className="max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 lg:contents">

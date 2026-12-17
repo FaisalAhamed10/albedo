@@ -42,7 +42,7 @@ export function Wishlist() {
   return (
     <section data-to="light" className="gutter min-h-[85svh] pb-28 pt-36 lg:pt-44"><Seo index={false} title="Wishlist" desc="Your saved products." />
       <Split as="h1" now delay={0.35} className="display d1">Wishlist</Split>
-      {wish.length ? <div className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">{wish.map((s) => <ProductCard key={s} p={bySlug(s)!} />)}</div>
+      {wish.length ? <div className="mt-12 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-3">{wish.map((s) => <ProductCard key={s} p={bySlug(s)!} />)}</div>
         : <div className="mt-8"><p className="lead max-w-md">Nothing saved yet. Tap the heart on any product to keep it here.</p><Link to="/shop" className="btn mt-7">Browse the collection</Link></div>}
     </section>
   )

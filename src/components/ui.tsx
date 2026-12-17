@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Heart, Star, Eye, Columns3, Plus } from 'lucide-react'
-import { gsap, SplitText, useGSAP, reduced, finePointer, MOTION } from '../lib/motion'
+import { gsap, SplitText, useGSAP, reduced, finePointer, DESKTOP } from '../lib/motion'
 import { add, set, toggleCompare, toggleWish, useStore } from '../lib/store'
 import { money, type Product } from '../data/products'
 
@@ -9,7 +9,7 @@ export const BASE = import.meta.env.BASE_URL
 const widths: Record<string, number[]> = { still: [480, 800, 1200], detail: [480, 800, 1200], dark: [960, 1920], ing: [480, 800, 1200] }
 
 /** One image component for our renders ("still-slug"), "@name" references and remote photography. */
-export function Img({ src, alt, sizes = '100vw', className = '', eager, ratio, style }: { src: string; alt: string; sizes?: string; className?: string; eager?: boolean; ratio?: string; style?: CSSProperties }) {
+export function Img({ src, alt, sizes = '100vw', className = '', eager, soon, ratio, style }: { src: string; alt: string; sizes?: string; className?: string; eager?: boolean; /** load right away, without outranking the first screen */ soon?: boolean; ratio?: string; style?: CSSProperties }) {
   const name = src.replace('@', '')
   const remote = src.startsWith('http')
   const ws = remote ? [480, 800, 1200, 1800] : widths[name.split('-')[0]]
@@ -17,7 +17,7 @@ export function Img({ src, alt, sizes = '100vw', className = '', eager, ratio, s
   const [w, h] = (ratio ?? (name.startsWith('dark') ? '16/10' : name.startsWith('ing') ? '1/1' : '4/5')).split('/').map(Number)
   return (
     <img src={url(ws[1])} srcSet={ws.map((x) => `${url(x)} ${x}w`).join(', ')} sizes={sizes} alt={alt} width={w * 200} height={h * 200} style={style}
-      loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className={`${remote ? 'grade ' : ''}${className}`} />
+      loading={eager || soon ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className={`${remote ? 'grade ' : ''}${className}`} />
   )
 }
 
@@ -37,7 +37,7 @@ export function Split({ as: T = 'h2', children, className = '', delay = 0, now }
       if (dead || !ref.current) return
       s = SplitText.create(ref.current, {
         type: 'lines', mask: 'lines', autoSplit: true, aria: 'none', linesClass: 'pb-[.24em] -mb-[.24em] pl-[.08em] -ml-[.08em]',
-        onSplit: (self) => gsap.from(self.lines, { yPercent: 110, duration: 1.3, stagger: 0.1, delay, scrollTrigger: now ? undefined : { trigger: ref.current, start: 'top 88%', once: true } }),
+        onSplit: (self) => gsap.from(self.lines, { yPercent: 110, duration: 1, stagger: 0.08, delay, scrollTrigger: now ? undefined : { trigger: ref.current, start: 'top 97%', once: true } }),
       })
     }
     return () => { dead = true; io.disconnect(); s?.revert() }
@@ -49,8 +49,8 @@ export function Split({ as: T = 'h2', children, className = '', delay = 0, now }
 export function Mask({ children, className = '', from = 'bottom' }: { children: ReactNode; className?: string; from?: 'bottom' | 'left' }) {
   const ref = useRef<HTMLDivElement>(null)
   useGSAP(() => {
-    gsap.matchMedia().add(MOTION, () => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: ref.current, start: 'top 85%', once: true }, defaults: { duration: 1.5 } })
+    gsap.matchMedia().add(DESKTOP, () => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: ref.current, start: 'top 96%', once: true }, defaults: { duration: 1.1 } })
       tl.fromTo(ref.current, { clipPath: from === 'left' ? 'inset(0 100% 0 0)' : 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0% 0% 0%)', clearProps: 'clipPath' })
         .from(ref.current!.querySelectorAll('img'), { scale: 1.25, clearProps: 'transform' }, 0)
     })
@@ -91,13 +91,13 @@ export function CompareButton({ slug, name, className = '' }: { slug: string; na
   return <button className={`icon ${on ? 'bg-charcoal text-ivory' : ''} ${className}`} aria-pressed={on} aria-label={`Compare ${name}`} onClick={() => toggleCompare(slug)}><Columns3 size={18} strokeWidth={1.4} /></button>
 }
 
-export function ProductCard({ p, className = '', ratio = 'aspect-[4/5]', sizes = '(min-width:1000px) 33vw, (min-width:640px) 50vw, 100vw', eager }: { p: Product; className?: string; ratio?: string; sizes?: string; eager?: boolean }) {
+export function ProductCard({ p, className = '', ratio = 'aspect-[4/5]', sizes = '(min-width:1000px) 33vw, 50vw', eager }: { p: Product; className?: string; ratio?: string; sizes?: string; eager?: boolean }) {
   const from = Math.min(...p.variants.map((v) => v.price))
   return (
-    <article className={`card group relative ${className}`} data-cursor="View">
+    <article className={`card group relative [container-type:inline-size] ${className}`} data-cursor="View">
       <Link to={`/product/${p.slug}`} aria-label={p.name} className={`card-img block ${ratio}`} style={{ background: p.tone }}>
         <Img src={`still-${p.slug}`} alt="" sizes={sizes} eager={eager} />
-        <Img src={`detail-${p.slug}`} alt="" sizes={sizes} />
+        {finePointer() && <Img src={`detail-${p.slug}`} alt="" sizes={sizes} />}
       </Link>
       <div className="absolute right-2 top-2 flex flex-col text-charcoal">
         <WishButton slug={p.slug} name={p.name} />
@@ -106,13 +106,13 @@ export function ProductCard({ p, className = '', ratio = 'aspect-[4/5]', sizes =
           <button className="icon" aria-label={`Quick view: ${p.name}`} onClick={() => set({ quick: p.slug })}><Eye size={19} strokeWidth={1.4} /></button>
         </div>
       </div>
-      <div className="flex items-start justify-between gap-4 pt-5">
+      <div className="flex items-start justify-between gap-4 pt-3 sm:pt-5">
         <div>
-          <h3 className="modern text-[1.06rem]"><Link to={`/product/${p.slug}`}>{p.name}</Link></h3>
-          <p className="mt-1 font-serif text-[1.2rem] leading-snug text-mute">{p.line}</p>
-          <p className="mt-2 text-[.95rem]">{p.variants.length > 1 ? 'From ' : ''}{money(from)}</p>
+          <h3 className="modern text-[.98rem] sm:text-[1.06rem]"><Link to={`/product/${p.slug}`}>{p.name}</Link></h3>
+          <p className="mt-1 font-serif text-[1.2rem] leading-snug text-mute max-sm:hidden">{p.line}</p>
+          <p className="mt-1 text-[.95rem] sm:mt-2">{p.variants.length > 1 ? 'From ' : ''}{money(from)}</p>
         </div>
-        <button className="icon border border-line" aria-label={`Add ${p.name} to cart`} onClick={() => add(p.slug)}><Plus size={19} strokeWidth={1.4} /></button>
+        <button className="icon border border-line max-sm:absolute max-sm:right-2 max-sm:top-[calc(125cqw-3.25rem)] max-sm:border-transparent max-sm:bg-ivory max-sm:text-charcoal" aria-label={`Add ${p.name} to cart`} onClick={() => add(p.slug)}><Plus size={19} strokeWidth={1.4} /></button>
       </div>
     </article>
   )
