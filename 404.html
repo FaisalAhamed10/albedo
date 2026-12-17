@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-world="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#111111" />
+<link rel="icon" href="/albedo/favicon.svg" type="image/svg+xml" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ALBEDO" />
+<meta property="og:image" content="https://faisalahamed10.github.io/albedo/img/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://images.unsplash.com" />
+<script>
+  (function () {
+    var b = '/albedo/', home = location.pathname.replace(/\/?$/, '/') === b
+    if (!home) { document.documentElement.dataset.world = 'light'; return }
+    ;[['(max-width:760px)', 'm'], ['(min-width:761px)', 'd']].forEach(function (x) {
+      var l = document.createElement('link')
+      l.rel = 'preload'; l.as = 'image'; l.media = x[0]; l.href = b + 'img/hero-poster-' + x[1] + '.webp'; l.fetchPriority = 'high'
+      document.head.appendChild(l)
+    })
+  })()
+</script>
+<style>html{background:#111}html[data-world=light]{background:#f4f0e9}</style>
+  <script type="module" crossorigin src="/albedo/assets/index-30f5L0e3.js"></script>
+  <link rel="stylesheet" crossorigin href="/albedo/assets/index-bP0gLDPw.css">
+</head>
+<body>
+<div id="root"></div>
+<noscript>ALBEDO needs JavaScript to show the store.</noscript>
+</body>
+</html>
